@@ -1,0 +1,117 @@
+Buena pregunta — ahí ya estás pensando como alguien que no quiere sufrir cada vez que levanta un contenedor 😄
+
+Tienes 3 formas limpias de automatizar eso. Te digo de menor a más “pro”:
+
+---
+
+### 1) Docker Compose (la mejor opción)
+
+Esto es lo estándar.
+
+Crea un archivo `docker-compose.yml` en una carpeta:
+
+```
+version: "3.8"
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: n8n
+    ports:
+      - "5678:5678"
+    environment:
+      - GENERIC_TIMEZONE=America/Bogota
+      - TZ=America/Bogota
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_RUNNERS_ENABLED=true
+    volumes:
+      - n8n_data:/home/node/.n8n
+    restart: unless-stopped
+
+volumes:
+  n8n_data:
+```
+
+Luego solo haces:
+
+```
+docker compose up -d
+```
+
+Y listo. Sin volver a escribir nada.
+
+Además:
+
+* Se reinicia solo si reinicias el PC
+* Docker Desktop lo detecta automáticamente en la UI
+
+---
+
+### 2) Script .bat (rápido y simple)
+
+Si no quieres Compose, haz un archivo `start-n8n.bat`:
+
+```
+docker rm -f n8n 2>nul
+
+docker run -d ^
+--name n8n ^
+-p 5678:5678 ^
+-e GENERIC_TIMEZONE=America/Bogota ^
+-e TZ=America/Bogota ^
+-e N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true ^
+-e N8N_RUNNERS_ENABLED=true ^
+-v n8n_data:/home/node/.n8n ^
+--restart unless-stopped ^
+docker.n8n.io/n8nio/n8n
+```
+
+Doble clic y ya.
+
+---
+
+### 3) Desde Docker Desktop (UI)
+
+Puedes hacerlo sin CLI:
+
+1. Ve a **Containers**
+2. Crea uno nuevo
+3. Configura:
+
+   * Image: `docker.n8n.io/n8nio/n8n`
+   * Ports: `5678 → 5678`
+   * Env vars (los mismos)
+   * Volume: `n8n_data`
+4. Activa **"Restart policy: unless stopped"**
+
+Después solo le das “Start”.
+
+---
+
+### Mi recomendación (sin vueltas)
+
+Usa **Docker Compose**.
+
+¿Por qué?
+
+* Versionable (lo puedes subir a Git)
+* Reproducible
+* Escalable (mañana le metes Postgres, Redis, etc.)
+* Es lo que usa todo el mundo serio en Docker
+
+---
+
+Si quieres, en el siguiente paso te armo una versión más “pro” de n8n con:
+
+* Postgres (en vez de SQLite)
+* dominio + HTTPS
+* persistencia real
+
+y te queda listo para producción ligera.
+
+=======================================================================================
+
+Para el tunnel cloudflare
+
+cloudflared tunnel --url http://localhost:5678
+

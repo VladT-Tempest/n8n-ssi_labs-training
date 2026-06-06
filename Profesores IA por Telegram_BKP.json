@@ -1,0 +1,691 @@
+{
+  "name": "Profesores IA por Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "32275aa1-8c1d-4b4d-be9a-4ec1bb1d515a",
+      "name": "Cuando llega un mensaje",
+      "webhookId": "86db599c-9869-4a62-9993-9267639e12b4",
+      "credentials": {
+        "telegramApi": {
+          "id": "mTXRNuBIKFRs2kk5",
+          "name": "Bot de N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Conversacion entre eI usuario de Telegram y nuestros sistema\n- Usuario: Saluda\n- Sistema: limpieza de datos, deja lo necesario y pregunta al usuario por eI correo\n- Usuario: A - contesta mal eI correo\n- Usuario: B - Conteste bien el correo\n- Sistema: extrae el correo, busca en Google sheets\n- o A - Si no encuentra ya sea por mal escrito o no inscripto comunica al usuario que ingrese correctamente o complete eI formulario compartido por el profesor. (Se deberia limitar Ios intentos para evitar un loop?\n- o Cuando el usuario ingresa bien eI correo:\n- Sistema: Pregunta al usuario cual es el motivo de la consulta.\n- Usuario: redacta la consulta y envia\n- Sistema: comienza el Procesamiento de la consulta\n\nProcesamiento de la consulta\n1. EI sistema extrae alumno, correo y curso\n2. EI sistema un user prompt abstracto para n nodos nessage a\n3. EI sistema elige la ruta utilizando un nodo switch y activa el nodo nessage a correspondiente.\n4. EI sistema recibe el prompt inyectado en user prompt y, eject.ta eI system prompt correspondiente.\n5. EI sistema estandariza la respuesta en una variable output\n\n¿Que sucede después?\n¿Cómo mantenemos la conversación?\n¿EI sistema esta pensado para un ida y vuelta?\n¿O el sistema está pensado para que el usuario haga una única pregunta y reciba una respuesta al igual que correo\nelectrónico?\n¿Es necesario 'chatear' con el alumno o que el alumno use nuestro servicio como si fuera un chatGTP gratuito?",
+        "height": 576,
+        "width": 816
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        176,
+        -624
+      ],
+      "typeVersion": 1,
+      "id": "fd12d21a-79bf-479c-ae30-3f97abe0e8d6",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ec216387-a6b8-4c7c-ac74-c43d15f806ee",
+              "name": "nombre",
+              "value": "={{ $json.message.chat.first_name }}",
+              "type": "string"
+            },
+            {
+              "id": "7df5c4ac-103b-4ff6-9fe7-47d7dab5cb3a",
+              "name": "mensaje",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "2fbfd25e-50eb-48ee-a22b-06ed8e44abc1",
+              "name": "timestamp",
+              "value": "={{ $json.message.date }}",
+              "type": "number"
+            },
+            {
+              "id": "b4df42d7-48e8-4c39-87c9-08ea0f215525",
+              "name": "idResponse",
+              "value": "={{ $json.message.chat.id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "97b4278e-f37a-4657-b2bf-ade567d9fed7",
+      "name": "Limpio los datos"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0aecbadb-2a49-4c2a-997c-f6e4ded503af",
+              "name": "correo",
+              "value": "={{ $json.data.correo }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        592,
+        0
+      ],
+      "id": "de613681-9303-433a-a2f7-12e72182791c",
+      "name": "Extraigo Correo"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1aBv-S7iINJH_wgGtIAgK1vNiRH59lbdSDBZhDqTubHQ",
+          "mode": "list",
+          "cachedResultName": "Formulario de Inscripción y Feedback del Curso (Respuestas)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aBv-S7iINJH_wgGtIAgK1vNiRH59lbdSDBZhDqTubHQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1725365640,
+          "mode": "list",
+          "cachedResultName": "Respuestas de formulario 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aBv-S7iINJH_wgGtIAgK1vNiRH59lbdSDBZhDqTubHQ/edit#gid=1725365640"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Correo Electrónico Válido",
+              "lookupValue": "={{ $json.correo }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        0
+      ],
+      "id": "548e989d-36f1-4471-9dea-4e878d4ca52d",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "477NMrYy2RHc6xMc",
+          "name": "Google Oauth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "c44262a2-2953-427d-9689-43b9808ef12a",
+              "leftValue": "={{ $json }}",
+              "rightValue": "",
+              "operator": {
+                "type": "object",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1008,
+        0
+      ],
+      "id": "7e7a806c-0aa7-416f-81ea-aa83c1a164f0",
+      "name": "existe en los registros?"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $json.idResponse }}",
+        "message": "=Hola  {{ $json.nombre }}, cómo estás?\npor favor envíame tu dirección de correo electrónico para buscarte en los registros",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "correo",
+              "placeholder": "jhondoe@gmail.com",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 5,
+              "resumeUnit": "minutes"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "ce1b4433-26e0-41d5-98e4-1582c3c3bd38",
+      "name": "Saludar al alumno y perdirle su correo",
+      "webhookId": "df3c2682-c9be-427f-a65e-e9b8f6902f30",
+      "credentials": {
+        "telegramApi": {
+          "id": "mTXRNuBIKFRs2kk5",
+          "name": "Bot de N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $('Limpio los datos').item.json.idResponse }}",
+        "message": "=Humm, {{ $('Limpio los datos').item.json.nombre }}, no te has registrado al curso, verifica que hayas ingresado al correo con el que te inscribiste. Escríbelo aqui sin espacios al inicio ni al final.",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "correo",
+              "placeholder": "jhondoe@gmail.com",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 5,
+              "resumeUnit": "minutes"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        176
+      ],
+      "id": "92377dd2-4729-4139-a6ae-7024dfd01c15",
+      "name": "Pedir al usuario que ingrese su correo",
+      "webhookId": "df3c2682-c9be-427f-a65e-e9b8f6902f30",
+      "credentials": {
+        "telegramApi": {
+          "id": "mTXRNuBIKFRs2kk5",
+          "name": "Bot de N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "687298c4-18bf-445b-ae59-f8b51e9a8968",
+              "name": "correo",
+              "value": "={{ $json.data.correo }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        640,
+        192
+      ],
+      "id": "5dbd1614-fa1c-404c-ad72-f0744972a4ca",
+      "name": "Extraigo correo"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "chatId": "={{ $('Limpio los datos').item.json.idResponse }}",
+        "message": "=Escribe tu consulta",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "respuesta",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 10,
+              "resumeUnit": "minutes"
+            }
+          },
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1168,
+        -144
+      ],
+      "id": "d80e8820-5802-4fbe-98c4-2b3b116b9e46",
+      "name": "Pedir al usuario que ingrese su consulta",
+      "webhookId": "df3c2682-c9be-427f-a65e-e9b8f6902f30",
+      "credentials": {
+        "telegramApi": {
+          "id": "mTXRNuBIKFRs2kk5",
+          "name": "Bot de N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Tarea\n1. Utilizar el flujo \"Habla con un Experto\" e intentar construir un unico flujo para los\nmensajes que vienen por correo y los que vienen por telegram\n2. La rsspuesta al usuario le debe llegar por eI mismo canal por donde se comunico\nutilizanzo Execute workflow sin necesidad de llevarlo a produccino (publiSh)\n3. No se deben replicar los nodos, intentar reutilizarlos.\n4. Intentar descubrir cual es la funcionalidad de este sistema que, independientemente de\ndonde venga el mensaje, se ejecuta por igual sin varintes y migrarlas a un subworkflow",
+        "height": 240,
+        "width": 704
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1136,
+        -560
+      ],
+      "typeVersion": 1,
+      "id": "0affcbb7-de48-42f7-8da6-87a10f3679d4",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "claude-opus-4-7",
+          "mode": "list",
+          "cachedResultName": "claude-opus-4-7"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Nombre del curso: {{ $json['Curso al que pertenece'] }}\nNombre del Alumno: {{ $json['Nombre Completo'] }}\nCorreo del Alumno: {{ $json.correo }}\nConsulta del Alumno: {{ $json.respuesta }}"
+            }
+          ]
+        },
+        "options": {
+          "system": "## Rol - Eres un asistente de SSI Labs, entidad educativa. - Tu tono es amable - Tu meta es generar la respuesta en formato texto para responder por Telegram al alumno\n\n## Tarea - El alumno ha escrito por Telegram sobre una duda que tiene sobre **Curso al que pertenece** y que esta definida en **respuesta**. Escríbele una respuesta de no más de 200 palabras y añadele máximo 5 enlaces a páginas web relevantes sobre el tema\n\n## Estructura - Da la bienvenida  y saluda amablemente usando **Nombre Completo**. - Responde a la **Respuesta** sobre el tema que el menciona. . - Despidete indicando que nos vemos en la clase y que lea el material.\n\n## Salida - Devuelve la respuesta en formato adecuado a Telegram con emojis relevantes."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.anthropic",
+      "typeVersion": 1,
+      "position": [
+        1552,
+        -144
+      ],
+      "id": "6fcbba29-be43-462d-811a-4f511b981771",
+      "name": "Crea respuesta a la duda del alumno",
+      "credentials": {
+        "anthropicApi": {
+          "id": "FXHDRn2dwhBoiDIO",
+          "name": "Anthropic account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Extracción de la inscripción').item.json.TelegramID }}",
+        "text": "={{ $json.content[0].text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1856,
+        0
+      ],
+      "id": "ef98dabd-63cd-4720-aa88-0e6ac2915ead",
+      "name": "Send a text message",
+      "webhookId": "41475f99-667f-49a2-b21b-6fc7a7c4b860",
+      "credentials": {
+        "telegramApi": {
+          "id": "mTXRNuBIKFRs2kk5",
+          "name": "Bot de N8N"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1aBv-S7iINJH_wgGtIAgK1vNiRH59lbdSDBZhDqTubHQ",
+          "mode": "list",
+          "cachedResultName": "Formulario de Inscripción y Feedback del Curso (Respuestas)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aBv-S7iINJH_wgGtIAgK1vNiRH59lbdSDBZhDqTubHQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 831415908,
+          "mode": "list",
+          "cachedResultName": "Consultas",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1aBv-S7iINJH_wgGtIAgK1vNiRH59lbdSDBZhDqTubHQ/edit#gid=831415908"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nombre": "={{ $('Extracción de la inscripción').item.json['Nombre Completo'] }}",
+            "Curso": "={{ $('Extracción de la inscripción').item.json['Curso al que pertenece'] }}",
+            "Correo": "={{ $('Extracción de la inscripción').item.json.correo }}",
+            "Consulta": "={{ $json.content[0].text }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nombre",
+              "displayName": "Nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Curso",
+              "displayName": "Curso",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Correo",
+              "displayName": "Correo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Consulta",
+              "displayName": "Consulta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "useAppend": false
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1856,
+        -288
+      ],
+      "id": "73142755-7bee-4713-a191-a66cdd08877f",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "477NMrYy2RHc6xMc",
+          "name": "Google Oauth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "04bcd097-3424-4374-ba01-ced09958de5e",
+              "name": "Nombre Completo",
+              "value": "={{ $('existe en los registros?').item.json['Nombre Completo'] }}",
+              "type": "string"
+            },
+            {
+              "id": "d272d581-c9f0-4694-b313-fb9491fc4410",
+              "name": "Curso al que pertenece",
+              "value": "={{ $('existe en los registros?').item.json['¿A qué curso deseas acceder?'] }}",
+              "type": "string"
+            },
+            {
+              "id": "ce81ff04-8061-4310-aaa0-4047d960bd42",
+              "name": "correo",
+              "value": "={{ $('existe en los registros?').item.json['Correo Electrónico Válido'] }}",
+              "type": "string"
+            },
+            {
+              "id": "0f305b0f-ccb7-4b7f-8432-fa70573392fd",
+              "name": "respuesta",
+              "value": "={{ $json.data.respuesta }}",
+              "type": "string"
+            },
+            {
+              "id": "ef2cf9f2-7d85-4f62-95dd-409e8fa59b02",
+              "name": "TelegramID",
+              "value": "={{ $('Limpio los datos').item.json.idResponse }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1376,
+        -144
+      ],
+      "id": "0b6ee59c-5093-4f11-bcdf-561d4fa34825",
+      "name": "Extracción de la inscripción"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Cuando llega un mensaje": {
+      "main": [
+        [
+          {
+            "node": "Limpio los datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpio los datos": {
+      "main": [
+        [
+          {
+            "node": "Saludar al alumno y perdirle su correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraigo Correo": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "existe en los registros?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saludar al alumno y perdirle su correo": {
+      "main": [
+        [
+          {
+            "node": "Extraigo Correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "existe en los registros?": {
+      "main": [
+        [
+          {
+            "node": "Pedir al usuario que ingrese su consulta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir al usuario que ingrese su correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir al usuario que ingrese su correo": {
+      "main": [
+        [
+          {
+            "node": "Extraigo correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extraigo correo": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir al usuario que ingrese su consulta": {
+      "main": [
+        [
+          {
+            "node": "Extracción de la inscripción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crea respuesta a la duda del alumno": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extracción de la inscripción": {
+      "main": [
+        [
+          {
+            "node": "Crea respuesta a la duda del alumno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "executionTimeout": 60,
+    "availableInMCP": false
+  },
+  "versionId": "a1bdff5a-6c3a-4198-a4f2-35840fd409ad",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cabeae014edc665e2f238a555ee66f17cff74a022c21755759a9eb3e6d5e318e"
+  },
+  "id": "e5qlhvQqhEI0cBWf",
+  "tags": []
+}
